@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Quiz Web App</title>
+<style>
+    body {
+        font-family: "Kanit", sans-serif;
+        background: #f6f6ff;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #6b5bff;
+        color: white;
+        text-align: center;
+        padding: 18px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .story-card {
+        background: white;
+        margin: 16px;
+        padding: 16px;
+        border-radius: 14px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    img {
+        width: 100%;
+        border-radius: 12px;
+        margin-top: 10px;
+    }
+
+    .question {
+        margin-top: 18px;
+        font-weight: bold;
+    }
+
+    .choice {
+        margin: 6px 0;
+        padding: 10px;
+        background: #eeeeff;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .choice:hover {
+        background: #dcdcff;
+    }
+
+    .correct {
+        background: #c8ffcd !important;
+    }
+
+    .wrong {
+        background: #ffb8b8 !important;
+    }
+
+    #scoreBox {
+        text-align: center;
+        font-size: 22px;
+        margin: 20px;
+        padding: 20px;
+        background: white;
+        border-radius: 14px;
+        display: none;
+        color: #333;
+    }
+</style>
+</head>
+<body>
+
+<header>📘 Reading Quiz Tutor P’Franck</header>
+
+<div id="quizContainer"></div>
+
+<div id="scoreBox"></div>
+
+<script>
+const stories = [
+{
+    title: "A New Bike",
+    image: "https://i.postimg.cc/m2JhsZ8F/Mia.jpg",
+    questions: [
+        {
+            q: "What did Mia wish for her birthday?",
+            choices: ["A new bike", "A new toy", "A birthday cake", "A new dress"],
+            answer: 0
+        },
+        {
+            q: "What did she find in the big box?",
+            choices: ["A robot", "A red bike", "Clothes", "Books"],
+            answer: 1
+        },
+        {
+            q: "What color was Mia’s new bike?",
+            choices: ["Blue", "Red", "Green", "Yellow"],
+            answer: 1
+        },
+        {
+            q: "What did Mia do after getting her bike?",
+            choices: ["She slept", "She read a book", "She rode the bike", "She went shopping"],
+            answer: 2
+        },
+        {
+            q: "How did Mia feel about her birthday?",
+            choices: ["Sad", "Scared", "Angry", "Happy"],
+            answer: 3
+        }
+    ]
+},
+
+{
+    title: "The School Garden",
+    image: "https://i.postimg.cc/SN3jhQDC/The_school_garden.jpg",
+    questions: [
+        {
+            q: "What idea did Ms. Green have?",
+            choices: ["To start a school garden", "To build a library", "To make a playground", "To start a cooking class"],
+            answer: 0
+        },
+        {
+            q: "What did the students bring?",
+            choices: ["Toys", "Seeds and tools", "Books", "Water bottles"],
+            answer: 1
+        },
+        {
+            q: "What did Tom plant?",
+            choices: ["Flowers", "Carrot seeds", "Apple trees", "Tomatoes"],
+            answer: 1
+        },
+        {
+            q: "How did the students take care of the garden?",
+            choices: ["Ignored it", "Watered and dug soil", "Played there", "Cut trees"],
+            answer: 1
+        },
+        {
+            q: "Why were the students proud?",
+            choices: ["The garden grew", "They won a prize", "They painted the school", "They built a robot"],
+            answer: 0
+        }
+    ]
+},
+
+{
+    title: "The Rainy Day",
+    image: "https://i.postimg.cc/Fs814FDc/The_rainy_day.jpg",
+    questions: [
+        {
+            q: "Why couldn’t Ella play outside?",
+            choices: ["It was snowing", "She was sick", "It was raining", "She had homework"],
+            answer: 2
+        },
+        {
+            q: "What did Ella’s mom bring to cheer her up?",
+            choices: ["A doll", "A puzzle box", "A book", "Cookies"],
+            answer: 1
+        },
+        {
+            q: "What was the puzzle a picture of?",
+            choices: ["A forest", "A sunny beach", "A school", "A spaceship"],
+            answer: 1
+        },
+        {
+            q: "What did Ella see after the rain stopped?",
+            choices: ["A rainbow", "A cat", "A bird", "A balloon"],
+            answer: 0
+        },
+        {
+            q: "How did Ella feel at the end of the day?",
+            choices: ["Sad", "Bored", "Happy", "Angry"],
+            answer: 2
+        }
+    ]
+},
+
+{
+    title: "The Lost Kite",
+    image: "https://i.postimg.cc/1524QRJF/The_lost_kite.jpg",
+    questions: [
+        {
+            q: "What color was the kite?",
+            choices: ["Blue", "Red", "Green", "Yellow"],
+            answer: 1
+        },
+        {
+            q: "What happened to the kite?",
+            choices: ["It broke", "It flew away and got stuck", "It fell in the water", "It disappeared"],
+            answer: 1
+        },
+        {
+            q: "How did Sam and Mia feel?",
+            choices: ["Happy", "Excited", "Worried", "Sleepy"],
+            answer: 2
+        },
+        {
+            q: "Who helped get the kite back?",
+            choices: ["A bird", "A firefighter", "A man with a dog", "Their teacher"],
+            answer: 2
+        },
+        {
+            q: "What did Sam and Mia promise?",
+            choices: ["Not to fly again", "To buy a new kite", "To hold the kite tighter", "To give the kite away"],
+            answer: 2
+        }
+    ]
+},
+
+{
+    title: "A Special Visit to Grandma's House",
+    image: "https://i.postimg.cc/SN3jhQDv/Granma.jpg",
+    questions: [
+        {
+            q: "Where does Lila’s grandmother live?",
+            choices: ["In the city", "In a cottage near a forest", "In an apartment", "By the beach"],
+            answer: 1
+        },
+        {
+            q: "What is Lila’s favorite flower?",
+            choices: ["Rose", "Tulip", "Sunflower", "Lily"],
+            answer: 2
+        },
+        {
+            q: "What did they bake together?",
+            choices: ["Chocolate cake", "Tomato pie", "Bread", "Cookies"],
+            answer: 1
+        },
+        {
+            q: "What animal did they see?",
+            choices: ["A dog", "A deer", "A tiger", "A rabbit"],
+            answer: 1
+        },
+        {
+            q: "Why does Lila enjoy visiting?",
+            choices: ["She gets toys", "She loves the forest", "She loves time with grandma", "She eats candy"],
+            answer: 2
+        }
+    ]
+}
+];
+
+let score = 0;
+let totalQuestions = 0;
+
+function loadQuiz() {
+    const quiz = document.getElementById("quizContainer");
+
+    stories.forEach((story, sIndex) => {
+        const card = document.createElement("div");
+        card.className = "story-card";
+
+        card.innerHTML = `<h2>${story.title}</h2>
+                          <img src="${story.image}"/>`;
+
+        story.questions.forEach((q, qIndex) => {
+            totalQuestions++;
+
+            const qDiv = document.createElement("div");
+            qDiv.className = "question";
+            qDiv.innerHTML = `${qIndex + 1}. ${q.q}`;
+
+            q.choices.forEach((choice, cIndex) => {
+                const cDiv = document.createElement("div");
+                cDiv.className = "choice";
+                cDiv.innerText = choice;
+                cDiv.onclick = function() {
+                    if (cIndex === q.answer) {
+                        cDiv.classList.add("correct");
+                        score++;
+                    } else {
+                        cDiv.classList.add("wrong");
+                    }
+
+                    let allChoices = cDiv.parentNode.querySelectorAll(".choice");
+                    allChoices.forEach(c => c.style.pointerEvents = "none");
+                };
+
+                qDiv.appendChild(cDiv);
+            });
+
+            card.appendChild(qDiv);
+        });
+
+        quiz.appendChild(card);
+    });
+
+    const scoreBox = document.getElementById("scoreBox");
+    scoreBox.style.display = "block";
+    scoreBox.innerHTML = "Score will appear after you complete the quiz ✔";
+}
+
+loadQuiz();
+</script>
+
+</body>
+</html>
